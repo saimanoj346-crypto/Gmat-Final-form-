@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GMAT 700 Study Planner</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,400;0,500;1,400&family=Sora:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --bg:#0d0d0f;
+  --s1:#141417;
+  --s2:#1b1b1f;
+  --s3:#222228;
+  --border:#2a2a32;
+  --border2:#353540;
+  --text:#e2e2e8;
+  --muted:#6b6b78;
+  --dim:#4a4a56;
+  --quant:#4a8cff;
+  --verbal:#3ec47a;
+  --data:#e0a020;
+  --mock:#e05560;
+  --quant-bg:rgba(74,140,255,.1);
+  --verbal-bg:rgba(62,196,122,.1);
+  --data-bg:rgba(224,160,32,.1);
+  --mock-bg:rgba(224,85,96,.1);
+}
+
+body{background:var(--bg);color:var(--text);font-family:'Sora',sans-serif;min-height:100vh;padding:28px 18px 80px}
+
+/* HEADER */
+.header{margin-bottom:22px}
+.title{font-size:17px;font-weight:600;letter-spacing:-.01em;color:var(--text);margin-bottom:4px}
+.subtitle{font-size:12px;color:var(--muted);font-family:'DM Mono',monospace}
+
+/* LEGEND */
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+.leg{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted);font-family:'DM Mono',monospace}
+.ldot{width:7px;height:7px;border-radius:50%}
+
+/* OVERALL PROGRESS */
+.overall-prog{background:var(--s1);border:1px solid var(--border);border-radius:10px;padding:12px 16px;margin-bottom:20px;display:flex;align-items:center;gap:14px}
+.prog-label{font-size:11px;color:var(--muted);font-family:'DM Mono',monospace;white-space:nowrap}
+.prog-bar-bg{flex:1;height:5px;background:var(--border);border-radius:4px;overflow:hidden}
+.prog-bar-fill{height:100%;background:linear-gradient(90deg,var(--quant),var(--verbal));border-radius:4px;transition:width .4s ease}
+.prog-pct{font-size:12px;font-family:'DM Mono',monospace;color:var(--text);white-space:nowrap;min-width:36px;text-align:right}
+
+/* PHASE TABS */
+.phase-tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:20px}
+.ptab{padding:6px 15px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--muted);font-family:'Sora',sans-serif;font-size:12px;font-weight:500;cursor:pointer;transition:all .18s;white-space:nowrap}
+.ptab:hover{border-color:var(--border2);color:var(--text)}
+.ptab.active{background:var(--text);border-color:var(--text);color:var(--bg)}
+
+/* PHASE PANEL */
+.phase-panel{display:none}
+.phase-panel.active{display:block}
+
+/* PHASE DESC */
+.phase-desc{background:var(--s1);border:1px solid var(--border);border-radius:10px;padding:13px 16px;font-size:12px;color:#888;line-height:1.7;margin-bottom:12px}
+.phase-desc strong{color:var(--text);font-weight:500}
+
+/* WEEK CARD */
+.week-card{background:var(--s1);border:1px solid var(--border);border-radius:10px;margin-bottom:8px;overflow:hidden;transition:border-color .18s}
+.week-card:hover{border-color:var(--border2)}
+
+.week-header{display:flex;align-items:center;gap:10px;padding:12px 15px;cursor:pointer;user-select:none}
+.wbadge{font-size:10.5px;font-weight:600;font-family:'DM Mono',monospace;padding:3px 10px;border-radius:20px;white-space:nowrap;flex-shrink:0}
+.wbadge.bq{background:var(--quant-bg);color:var(--quant)}
+.wbadge.bv{background:var(--verbal-bg);color:var(--verbal)}
+.wbadge.bd{background:var(--data-bg);color:var(--data)}
+.wbadge.bm{background:var(--mock-bg);color:var(--mock)}
+.wtitle{flex:1;font-size:13px;font-weight:500;color:var(--text)}
+.wmeta{font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);margin-right:6px;white-space:nowrap}
+.warrow{font-size:10px;color:var(--dim);transition:transform .22s ease}
+.week-card.open .warrow{transform:rotate(90deg)}
+.week-prog-mini{font-family:'DM Mono',monospace;font-size:10px;white-space:nowrap;margin-right:4px}
+
+/* WEEK BODY */
+.week-body{display:none;border-top:1px solid var(--border)}
+.week-card.open .week-body{display:block}
+
+/* DAY ROW */
+.day-block{border-bottom:1px solid var(--border)}
+.day-block:last-child{border-bottom:none}
+
+.day-header{display:flex;align-items:center;gap:10px;padding:10px 15px;cursor:pointer;user-select:none;background:var(--s2)}
+.day-label{font-family:'DM Mono',monospace;font-size:10.5px;font-weight:500;color:var(--muted);width:30px;flex-shrink:0}
+.day-title{flex:1;font-size:12px;color:var(--text);font-weight:400}
+.day-stats{font-family:'DM Mono',monospace;font-size:10px;color:var(--dim);white-space:nowrap}
+.day-arrow{font-size:9px;color:var(--dim);transition:transform .2s}
+.day-block.open .day-arrow{transform:rotate(90deg)}
+
+.day-body{display:none;background:var(--bg);padding:0}
+.day-block.open .day-body{display:block}
+
+/* SESSION / CHECKLIST */
+.session-group{padding:10px 15px;border-bottom:1px solid var(--border)}
+.session-group:last-child{border-bottom:none}
+.sess-head{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.sess-tag{font-size:10px;font-weight:600;padding:2px 8px;border-radius:8px;font-family:'DM Mono',monospace;white-space:nowrap}
+.sq{background:var(--quant-bg);color:var(--quant)}
+.sv{background:var(--verbal-bg);color:var(--verbal)}
+.sd{background:var(--data-bg);color:var(--data)}
+.sm{background:var(--mock-bg);color:var(--mock)}
+.sess-duration{font-family:'DM Mono',monospace;font-size:10px;color:var(--muted)}
+.sess-desc{font-size:11.5px;color:#8888a0;line-height:1.65;margin-bottom:6px}
+.course-ref{font-family:'DM Mono',monospace;font-size:10px;color:var(--quant);opacity:.8;margin-bottom:6px}
+.note-pill{display:inline-block;font-size:10px;padding:2px 9px;border-radius:8px;background:rgba(224,160,32,.12);color:var(--data);margin-bottom:4px}
+
+/* CHECKLIST */
+.checklist{margin-top:4px}
+.check-item{display:flex;align-items:flex-start;gap:9px;padding:5px 0;border-bottom:1px solid var(--border);cursor:pointer}
+.check-item:last-child{border-bottom:none}
+.check-item:hover .cbox{border-color:var(--border2)}
+.cbox{width:15px;height:15px;border:1.5px solid var(--border2);border-radius:4px;background:transparent;flex-shrink:0;margin-top:1px;position:relative;transition:all .15s}
+.cbox.checked{background:var(--quant);border-color:var(--quant)}
+.cbox.checked::after{content:'';position:absolute;left:3px;top:0px;width:5px;height:8px;border:1.5px solid #fff;border-left:none;border-top:none;transform:rotate(45deg)}
+.ctext{font-size:12px;color:var(--text);line-height:1.45;flex:1;transition:color .15s}
+.ctext.done{color:var(--dim);text-decoration:line-through}
+
+/* ADD TASK */
+.add-row{display:flex;gap:7px;margin-top:8px;padding-top:8px;border-top:1px solid var(--border)}
+.add-input{flex:1;background:var(--s3);border:1px solid var(--border);border-radius:6px;padding:6px 10px;font-family:'Sora',sans-serif;font-size:11px;color:var(--text);outline:none;transition:border-color .15s}
+.add-input::placeholder{color:var(--dim)}
+.add-input:focus{border-color:var(--quant)}
+.add-btn{background:var(--s3);border:1px solid var(--border);border-radius:6px;padding:6px 12px;color:var(--muted);font-family:'Sora',sans-serif;font-size:11px;cursor:pointer;transition:all .15s;white-space:nowrap}
+.add-btn:hover{border-color:var(--quant);color:var(--text)}
+
+/* WEEK PROGRESS BAR */
+.week-footer{display:flex;align-items:center;gap:10px;padding:10px 15px;border-top:1px solid var(--border);background:var(--s2)}
+.wf-label{font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);white-space:nowrap}
+.wf-bar-bg{flex:1;height:3px;background:var(--border);border-radius:3px;overflow:hidden}
+.wf-bar-fill{height:100%;background:var(--quant);border-radius:3px;transition:width .3s}
+.wf-pct{font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);white-space:nowrap;min-width:28px;text-align:right}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="title">GMAT 700 · 12-Week Study Plan</div>
+  <div class="subtitle">Mar 24 → Jun 14 · ~384 hrs total</div>
+</div>
+
+<div class="legend">
+  <div class="leg"><div class="ldot" style="background:var(--quant)"></div>Quant</div>
+  <div class="leg"><div class="ldot" style="background:var(--verbal)"></div>Verbal</div>
+  <div class="leg"><div class="ldot" style="background:var(--data)"></div>Data Insights</div>
+  <div class="leg"><div class="ldot" style="background:var(--mock)"></div>Mock/Review</div>
+</div>
+
+
+<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;">
+  <div style="font-size:10px;color:var(--muted);font-family:'DM Mono',monospace;">✓ Progress saved in URL — bookmark or copy link to keep checkmarks</div>
+  <button id="copy-btn" onclick="copyLink()" style="background:var(--s2);border:1px solid var(--border2);border-radius:6px;color:var(--text);font-family:'DM Mono',monospace;font-size:10px;padding:4px 10px;cursor:pointer;white-space:nowrap;flex-shrink:0;">📋 Copy progress link</button>
+</div>
+<div class="overall-prog" style="margin-bottom:0">
+  <div class="prog-label">Overall progress</div>
+  <div class="prog-bar-bg"><div class="prog-bar-fill" id="overall-fill" style="width:0%"></div></div>
+  <div class="prog-pct" id="overall-pct">0%</div>
+</div>
+
+<div class="phase-tabs" style="margin-top:16px">
+  <button class="ptab active" onclick="switchPhase(0)">Phase 1 · Wks 1–3</button>
+  <button class="ptab" onclick="switchPhase(1)">Phase 2 · Wks 4–6</button>
+  <button class="ptab" onclick="switchPhase(2)">Phase 3 · Wks 7–9</button>
+  <button class="ptab" onclick="switchPhase(3)">Phase 4 · Wks 10–12</button>
+</div>
+
+<div id="planner"></div>
+
+<script>
+// ─── DATA ────────────────────────────────────────────────────────────────────
+const PHASES = [
+  {
+    label:"Phase 1 · Wks 1–3",
+    desc:"<strong>Phase 1 — Pure foundations (Weeks 1–3).</strong> No OG timed sets yet — only concept videos with in-course practice problems. Verbal: complete the Welcome + RC section (TEAMS framework fully absorbed). Quant: Welcome → Diagnostic → BASICS → Linear Equations → DS intro. Every Sunday is a repair day — zero new topics.",
+    weeks:[
+      {
+        id:"w1", badge:"Week 1", bc:"bq", range:"Mar 24–30", title:"Quant BASICS pt1 + Verbal orientation", hours:"~32 hrs",
+        days:[
+          { label:"MON", title:"GMAT intro + diagnostics", sessions:[
+            { tag:"Quant", tc:"sq", dur:"2 hrs", desc:"Watch: All about GMAT Focus (12 min) + What is Structured Preparation (3 min) + Quant and DI Deep dive (9 min) + Best method doc (1 min). Then take the Diagnostic Test — don't worry about score, just note which topics feel alien.", ref:"Q course: Welcome section + Diagnostic Test",
+              tasks:["Watch GMAT intro videos (25 min total)","Take Diagnostic Test","Note unfamiliar topics from diagnostic"] },
+            { tag:"Verbal", tc:"sv", dur:"1.5 hrs", desc:"Watch: All about GMAT Focus Exam (12 min) + GMAT Verbal Section Deep dive (2 min) + Best Study Technique (1 min). Then: Importance of RC in GMAT (4 min) + Dos and Don'ts (4 min) + Daily Practices (1 min) + RC approach in this course (2 min).", ref:"V course: Welcome + RC intro — all 7 lectures",
+              tasks:["Watch Verbal welcome videos","Watch all 7 RC intro lectures"] },
+            { tag:null, tc:null, dur:"30 min", desc:"Read one FT tech or business article. Just read — no analysis yet. Build the habit.", ref:null,
+              tasks:["Read one FT article (habit building)"] }
+          ]},
+          { label:"TUE", title:"BASICS pt1 + TEAMS intro", sessions:[
+            { tag:"Quant", tc:"sq", dur:"2.5 hrs", desc:"Watch + notes: Definition — Prime and Composite Numbers (3:44) → Prime factorisation (3:45) → Introduction to Variables (4:23) → Check whether a given number is prime (7:38) → GMAT Practice problem (3:06) → HCF or GCD (3:45) → LCM (4:25) → GMAT Prep Practice problems 1, 2, 3 (11 min total).", ref:"Q course: BASICS lectures 1–10",
+              tasks:["Watch BASICS lectures 1–10","Solve all in-course practice problems","Write one example yourself after each concept"] },
+            { tag:"Verbal", tc:"sv", dur:"1 hr", desc:"Watch: TEAMS acronym (5:08) + Tone (11:09). These are the two most important lectures in the entire verbal course. Watch Tone twice if needed. Start a TEAMS notebook — one page per letter.", ref:"V course: TEAMS section, lectures 1–2",
+              tasks:["Watch TEAMS acronym lecture (5 min)","Watch Tone lecture — twice if needed (11 min)","Create TEAMS notebook, one page per letter"] },
+            { tag:null, tc:null, dur:"30 min", desc:"Create your error log today. Columns: Date | Topic | What I got wrong | Why | Correct approach. This is non-negotiable.", ref:null,
+              tasks:["Set up error log (Date | Topic | Wrong | Why | Fix)"] }
+          ]},
+          { label:"WED", title:"BASICS pt2 + TEAMS Structure Words", sessions:[
+            { tag:"Quant", tc:"sq", dur:"2 hrs", desc:"Watch + notes: HCF and LCM of fractions → Proper/Improper/Mixed/Equivalent Fractions → Addition and Subtraction of Fractions → Comparing Fractions → Multiplying and Dividing Fractions. Solve all in-course practice problems before moving to next lecture.", ref:"Q course: BASICS lectures 11–15",
+              tasks:["Watch BASICS lectures 11–15","Solve practice problems after each lecture"] },
+            { tag:"Verbal", tc:"sv", dur:"1.5 hrs", desc:"Watch: Tone sample passages 1–3 + Tone important words + Structure Words + Structure Words sample passage 1. Apply TEAMS framework to each passage — identify tone words yourself before the instructor does.", ref:"V course: TEAMS, Tone samples + Structure Words start",
+              tasks:["Watch Tone sample passages 1, 2, 3","Watch Structure Words lecture","Watch Structure Words sample passage 1","Identify tone words yourself before instructor reveals them"] },
+            { tag:null, tc:null, dur:"30 min", desc:"Read one FT article. After reading: what is the author's tone? (Practice TEAMS T)", ref:null,
+              tasks:["Read FT article","Identify author tone (TEAMS T practice)"] }
+          ]},
+          { label:"THU", title:"BASICS pt3 + TEAMS Main Idea", sessions:[
+            { tag:"Quant", tc:"sq", dur:"2 hrs", desc:"Watch + notes: Expanded form of Decimal → Addition/Subtraction of Decimals → Multiplication of Decimals → Division of Decimals → Natural/Whole/Integers/Rational/Irrational Numbers → Decimal Expansion. Write every definition in your own words after watching.", ref:"Q course: BASICS lectures 16–21",
+              tasks:["Watch BASICS lectures 16–21","Write every definition in own words","Solve all associated practice problems"] },
+            { tag:"Verbal", tc:"sv", dur:"1 hr", desc:"Watch: Structure Words sample passages 2+3 + Main Idea (2:34) + Main Idea sample passages 1–3. In each passage — identify the main idea before the instructor reveals it.", ref:"V course: TEAMS — Structure Words finish + Main Idea",
+              tasks:["Watch Structure Words samples 2 & 3","Watch Main Idea lecture","Watch Main Idea sample passages 1–3","Pre-identify main idea before instructor reveals it"] },
+            { tag:null, tc:null, dur:"30 min", desc:"Review error log so far. Rewrite any concept still unclear in your own words.", ref:null,
+              tasks:["Review error log entries so far","Rewrite unclear concepts in own words"] }
+          ]},
+          { label:"FRI", title:"BASICS pt4 + TEAMS complete", sessions:[
+            { tag:"Quant", tc:"sq", dur:"2 hrs", desc:"Watch + notes: Convert terminating decimal to p/q → Non-terminating recurring decimal to p/q → Shortcut for converting to p/q → GMAT Prep Practice Problems → BODMAS/PEMDAS → Different Types of Brackets. Drill the p/q conversions — do 5 of your own before moving on.", ref:"Q course: BASICS lectures 22–27",
+              tasks:["Watch BASICS lectures 22–27","Drill 5 p/q conversions on your own","BODMAS/PEMDAS practice problems"] },
+            { tag:"Verbal", tc:"sv", dur:"1 hr", desc:"Watch: Avoid (6:30) + Eliminate (2:26) + Some more tips (1:39). TEAMS framework complete! Rewrite the full TEAMS acronym from memory — what each letter means and the technique.", ref:"V course: TEAMS — Avoid, Eliminate, Tips (framework complete ✓)",
+              tasks:["Watch Avoid, Eliminate, Tips lectures","Write full TEAMS acronym from memory","Confirm each letter's meaning and technique"] },
+            { tag:null, tc:null, dur:"30 min", desc:"FT article — full TEAMS practice run. Identify T, E, A, M, S for the article.", ref:null,
+              tasks:["Read FT article","Apply full TEAMS analysis in writing (T, E, A, M, S)"] }
+          ]},
+          { label:"SAT", title:"BASICS complete + RC OG Passages 1–2", sessions:[
+            { tag:"Quant", tc:"sq", dur:"2.5 hrs", desc:"Watch + notes: Laws of Exponents 1–3 (rational powers) + GMAT Prep Practice problems + Even and Odd Numbers. This completes the BASICS section. After: write all exponent laws from memory on a fresh page.", ref:"Q course: BASICS — final 5 lectures (section complete ✓)",
+              tasks:["Watch Exponents 1, 2, 3 lectures","Watch Rational Powers + practice","Watch Even and Odd Numbers lecture","Write all exponent laws from memory"] },
+            { tag:"Verbal", tc:"sv", dur:"2 hrs", desc:"Begin 6 Types of RC Questions. Watch OG Passage 1 (4 lectures, 21 min) and OG Passage 2 (4 lectures, 12 min). Before each passage: read it yourself and attempt questions, then watch instructor's explanation.", ref:"V course: 6 Types of RC Questions — OG Passage 1 + 2",
+              tasks:["Attempt OG Passage 1 questions cold","Watch OG Passage 1 explanation (4 lectures)","Attempt OG Passage 2 questions cold","Watch OG Passage 2 explanation (4 lectures)","Note which question types appear in each passage"] },
+            { tag:null, tc:null, dur:"1 hr", desc:"FT article with TEAMS (30 min). Update error log (30 min).", ref:null,
+              tasks:["FT article + TEAMS analysis (30 min)","Update error log (30 min)"] }
+          ]},
+          { label:"SUN", title:"Repair day — no new topics", sessions:[
+            { tag:null, tc:null, dur:"4.5 hrs", desc:"Part 1 (2 hrs): Rewatch any BASICS lecture where you felt shaky. Part 2 (1.5 hrs): Reread your TEAMS notebook. Redo the Main Idea passages cold. Part 3 (1 hr): Write a clean summary — one page for BASICS number rules, one page for TEAMS framework.", ref:null, note:"No new lectures today",
+              tasks:["Rewatch shaky BASICS lectures (exponents, p/q, HCF/LCM)","Redo Main Idea passages without notes","Write 1-page BASICS number rules summary","Write 1-page TEAMS framework summary"] }
+          ]}
+        ]
+      },
+      {
+        id:"w2", badge:"Week 2", bc:"bq", range:"Mar 31–Apr 6", title:"Linear Equations + DS intro + RC OG Passages", hours:"~32 hrs",
+        days:[
+          { label:"MON", title:"Linear Equations + RC OG Passages 3–4", sessions:[
+            { tag:"Quant", tc:"sq", dur:"2 hrs", desc:"Watch + notes: Equation Basics → Handling Fractions in equations → Distributivity + Practice Problems 1,2,3 → Multiple Variables + Practice Problems 1,2,3. Do every in-course practice problem before looking at the solution.", ref:"Q course: Linear Equations — lectures 1–5",
+              tasks:["Watch Linear Equations lectures 1–5","Attempt every practice problem before watching solution"] },
+            { tag:"Verbal", tc:"sv", dur:"1.5 hrs", desc:"OG Passage 3 (3 lectures, 11 min) + OG Passage 4 (5 lectures, 17 min). Attempt questions yourself first, then watch. Log question types into error log.", ref:"V course: RC — OG Passage 3 + 4",
+              tasks:["Attempt OG Passage 3 cold, then watch","Attempt OG Passage 4 cold, then watch","Log question types to error log"] },
+            { tag:null, tc:null, dur:"30 min", desc:"Read FT + full TEAMS analysis in writing.", ref:null,
+              tasks:["FT article + full written TEAMS analysis"] }
+          ]},
+          { label:"TUE", title:"Linear Equations complete + DS main lecture", sessions:[
+            { tag:"Quant", tc:"sq", dur:"2 hrs", desc:"Watch + notes: System of Equations — No/Unique/Infinite Solutions → Algebraic Identities (12:38). Watch Algebraic Identities twice. Write all identities from memory after watching.", ref:"Q course: Linear Equations — lectures 6–7 (section complete ✓)",
+              tasks:["Watch System of Equations lecture","Watch Algebraic Identities — twice","Write all identities from memory"] },
+            { tag:"Quant", tc:"sq", dur:"1.5 hrs", desc:"Begin DS section: Data Sufficiency Questions main lecture (27:39). Watch fully — pause at each of the 5 answer choices and write the logic in your own words before continuing.", ref:"Q course: Data Sufficiency Questions — lecture 1",
+              tasks:["Watch DS main lecture (27 min)","Pause at each of 5 answer choices","Write logic for each choice in own words"] },
+            { tag:null, tc:null, dur:"30 min", desc:"Read FT. Practice identifying assumptions in the article's arguments.", ref:null,
+              tasks:["FT article + identify assumptions in arguments"] }
+          ]},
+          { label:"WED", title:"DS tricks + OG Passages 5–6", sessions:[
+            { tag:"Quant", tc:"sq", dur:"2 hrs", desc:"Watch: Tricks and Traps — Data Sufficiency + DS Questions 1–15 using Basic Concepts (51 min). Pause after each problem and attempt yourself before watching solution. Log every error.", ref:"Q course: DS — lectures 2–3",
+              tasks:["Watch DS Tricks and Traps lecture","Work through DS Questions 1–15 (attempt before watching)","Log every DS error in error log"] },
+            { tag:"Verbal", tc:"sv", dur:"1.5 hrs", desc:"OG Passage 5 (5 lectures, 17 min) + OG Passage 6 (6 lectures, 20 min). By now you should identify question types before the instructor labels them.", ref:"V course: RC — OG Passage 5 + 6",
+              tasks:["OG Passage 5 — cold attempt then watch","OG Passage 6 — cold attempt then watch","Try to identify question type before instructor labels it"] },
+            { tag:null, tc:null, dur:"30 min", desc:"Review all DS errors from today. Write the correct reasoning process for each.", ref:null,
+              tasks:["Review DS errors","Write correct reasoning for each error"] }
+          ]},
+          { label:"THU", title:"DS complete + OG Passages 7–8", sessions:[
+            { tag:"Quant", tc:"sq", dur:"2 hrs", desc:"Watch: DS Algebra basics Questions 1–11 (28:49). Pause, attempt, then watch. This completes the DS intro section. After: write the 5 DS answer choices from memory + one example of when each applies.", ref:"Q course: DS — lecture 4 (section complete ✓)",
+              tasks:["Work DS Algebra Questions 1–11 (attempt first)","Write 5 DS answer choices from memory","Write one example for when each choice applies"] },
+            { tag:"Verbal", tc:"sv", dur:"1.5 hrs", desc:"OG Passage 7 (5 lectures, 14 min) + OG Passage 8 (5 lectures, 15 min). Track: which question type are you consistently missing?", ref:"V course: RC — OG Passage 7 + 8",
+              tasks:["OG Passage 7 — cold attempt then watch","OG Passage 8 — cold attempt then watch","Track which question type you miss most"] },
+            { tag:null, tc:null, dur:"30 min", desc:"FT article.", ref:null,
+              tasks:["FT article"] }
+          ]},
+          { label:"FRI", title:"Percentages + OG Passages 9–10 start", sessions:[
+            { tag:"Quant", tc:"sq", dur:"2 hrs", desc:"Begin Percentages: Introduction → Percentage Change → Increase/Decrease by % → Constant Product Type Problems (10 min — tricky, don't rush it).", ref:"Q course: Percentages — lectures 1–6",
+              tasks:["Watch Percentages lectures 1–6","Solve Constant Product problems carefully"] },
+            { tag:"Verbal", tc:"sv", dur:"1 hr", desc:"OG Passage 9 (5 lectures, 15 min) + begin Passage 10 (first 2 lectures). Note: Passage 10 is 9 lectures / 21 min — it's the most detailed passage.", ref:"V course: RC — OG Passage 9 + start of 10",
+              tasks:["OG Passage 9 — cold attempt then watch","Start OG Passage 10 (first 2 lectures)"] },
+            { tag:null, tc:null, dur:"30 min", desc:"Light FT reading.", ref:null,
+              tasks:["Light FT article reading"] }
+          ]},
+          { label:"SAT", title:"Percentages complete + RC complete", sessions:[
+            { tag:"Quant", tc:"sq", dur:"2.5 hrs", desc:"Watch: Fraction to % table + Practice Problems + Income Comparison type. Then: 10 OG PS questions from Arithmetic/Percentages section — untimed, review every explanation.", ref:"Q course: Percentages — lectures 7–12 (section complete ✓) + OG practice",
+              tasks:["Watch Percentages lectures 7–12","Attempt 10 OG Arithmetic/Percentages questions (untimed)","Review every OG explanation"] },
+            { tag:"Verbal", tc:"sv", dur:"2 hrs", desc:"Complete OG Passage 10 + OG Passage 11 (9 lectures, 27 min — the longest). Attempt all questions cold. This completes all RC OG Passages in the course.", ref:"V course: RC — OG Passage 10 finish + 11 (RC section complete ✓)",
+              tasks:["Complete OG Passage 10","OG Passage 11 — cold attempt then watch all 9 lectures","RC section fully complete ✓"] },
+            { tag:null, tc:null, dur:"1 hr", desc:"Error log update. Write: which RC question types are your weakest?", ref:null,
+              tasks:["Update error log","Identify 2 weakest RC question types in writing"] }
+          ]},
+          { label:"SUN", title:"Repair day", sessions:[
+            { tag:null, tc:null, dur:"4.5 hrs", desc:"Part 1 (2 hrs): Redo every OG question you got wrong this week — read OG explanation fully. Part 2 (1.5 hrs): Rewrite DS 5 answer choices + all percentage formula types from memory. Part 3 (1 hr): Read back through TEAMS notebook. Plan week 3.", ref:null, note:"No new lectures today",
+              tasks:["Redo all wrong OG questions (read full OG explanations)","Write DS 5 answer choices from memory","Write all percentage formula types from memory","Review TEAMS notebook","Plan Week 3 schedule"] }
+          ]}
+        ]
+      },
+      {
+        id:"w3", badge:"Week 3", bc:"bq", range:"Apr 7–13", title:"Averages + Statistics + CR begins", hours:"~32 hrs",
+        days:[
+          { label:"MON", title:"Averages intro + CR foundations", sessions:[
+            { tag:"Quant", tc:"sq", dur:"2.5 hrs", desc:"Watch: Averages Introduction → 2 Most Important Types → Practice Problems 1–7. Do every practice problem yourself first.", ref:"Q course: Averages and Alligation — lectures 1–9",
+              tasks:["Watch Averages lectures 1–9","Attempt all practice problems before watching solution"] },
+            { tag:"Verbal", tc:"sv", dur:"1 hr", desc:"Begin Getting Started with Critical Reasoning (11 lectures, 58 min). Watch first 4–5 lectures. Focus on: what is an argument, conclusion, premise. Treat CR like hypothesis testing.", ref:"V course: Getting Started with CR — lectures 1–5",
+              tasks:["Watch CR Getting Started lectures 1–5","Define: argument, conclusion, premise in own words"] },
+            { tag:null, tc:null, dur:"30 min", desc:"FT article — identify the conclusion and premises of the main argument.", ref:null,
+              tasks:["FT article","Identify article's main conclusion and supporting premises"] }
+          ]},
+          { label:"TUE", title:"Averages continued + CR complete + Assumptions", sessions:[
+            { tag:"Quant", tc:"sq", dur:"2 hrs", desc:"Watch: Average Age → Average Speed → Average of first N numbers → Weighted Average → Mixtures and Alligation + Practice Problems 1–3.", ref:"Q course: Averages and Alligation — lectures 10–19",
+              tasks:["Watch Averages lectures 10–19","Weighted Average practice problems"] },
+            { tag:"Verbal", tc:"sv", dur:"1 hr", desc:"Complete Getting Started with CR. Then begin Assumption Questions — watch first 3 lectures (~15 min).", ref:"V course: CR Getting Started (complete ✓) + Assumption Qs start",
+              tasks:["Complete CR Getting Started section","Watch Assumption Questions lectures 1–3"] },
+            { tag:null, tc:null, dur:"30 min", desc:"FT article.", ref:null,
+              tasks:["FT article"] }
+          ]},
+          { label:"WED", title:"Averages complete + DS practice", sessions:[
+            { tag:"Quant", tc:"sq", dur:"2 hrs", desc:"Watch: Averages Practice Problems 4–7 + Special Type + Quiz. Attempt quiz before watching video solution. Log errors.", ref:"Q course: Averages and Alligation — lectures 20–24 (section complete ✓) + Quiz",
+              tasks:["Watch Averages lectures 20–24","Attempt Averages quiz before watching solution","Log all quiz errors"] },
+            { tag:"Quant", tc:"sq", dur:"1 hr", desc:"DS — Percentages Questions 1–6 + DS — Averages/Mixtures Questions 1–5. Attempt each problem before watching solution.", ref:"Q course: DS: Percentages, Averages, Median, Mode (section complete ✓)",
+              tasks:["Work DS Percentages questions 1–6 (attempt first)","Work DS Averages/Mixtures questions 1–5 (attempt first)"] },
+            { tag:null, tc:null, dur:"30 min", desc:"FT + error log update.", ref:null,
+              tasks:["FT article","Update error log"] }
+          ]},
+          { label:"THU", title:"Statistics intro + Assumption Questions", sessions:[
+            { tag:"Quant", tc:"sq", dur:"2 hrs", desc:"Begin Statistics: Median and Mode + Mean=Median in evenly spaced set (6:10 — watch twice, key GMAT concept) + practice problems. Write 3 examples of the evenly spaced set rule.", ref:"Q course: Statistics — lectures 1–6",
+              tasks:["Watch Statistics lectures 1–6","Watch 'Mean = Median' lecture twice","Write 3 examples of evenly spaced set rule"] },
+            { tag:"Verbal", tc:"sv", dur:"1.5 hrs", desc:"Complete Assumption Questions section (~75 min total). Focus: necessary assumption vs sufficient one.", ref:"V course: Assumption Questions — complete the section",
+              tasks:["Complete all Assumption Questions lectures","Distinguish necessary vs sufficient assumptions","Add examples to error log if any confusion"] },
+            { tag:null, tc:null, dur:"30 min", desc:"FT article.", ref:null,
+              tasks:["FT article"] }
+          ]},
+          { label:"FRI", title:"Statistics continued + Strengthen + Weaken", sessions:[
+            { tag:"Quant", tc:"sq", dur:"2 hrs", desc:"Continue Statistics: DS Problem + practice problems + Multiple/No Mode + Range intro + DS on Range + more practice problems.", ref:"Q course: Statistics — lectures 7–18",
+              tasks:["Watch Statistics lectures 7–18","Practice Range problems"] },
+            { tag:"Verbal", tc:"sv", dur:"1 hr", desc:"Strengthen Questions (7 lectures, 48 min). Watch all. Note the difference: strengthen supports but isn't necessary for the conclusion.", ref:"V course: Strengthen Questions — full section",
+              tasks:["Watch all 7 Strengthen Questions lectures","Note difference: strengthen vs assumption"] },
+            { tag:null, tc:null, dur:"30 min", desc:"FT article.", ref:null,
+              tasks:["FT article"] }
+          ]},
+          { label:"SAT", title:"Statistics complete + Weaken + Causality", sessions:[
+            { tag:"Quant", tc:"sq", dur:"2 hrs", desc:"Complete Statistics: Standard Deviation intro (7 min) + More concepts on SD (12 min — watch twice) + practice. Then: 10 OG questions from Statistics/Averages — untimed, full review.", ref:"Q course: Statistics — lectures 19–24 (section complete ✓) + OG practice",
+              tasks:["Watch SD intro lecture","Watch SD advanced lecture — twice","Practice problems + 10 OG Statistics questions (untimed)","Review every OG explanation"] },
+            { tag:"Verbal", tc:"sv", dur:"2 hrs", desc:"Weaken Questions (8 lectures, 50 min) — watch all. Then: Causality vs Correlation (3 lectures, 21 min). This will feel familiar from psychology — enjoy it!", ref:"V course: Weaken Questions (complete ✓) + Causality vs Correlation",
+              tasks:["Watch all 8 Weaken Questions lectures","Watch Causality vs Correlation (3 lectures)","Connect to psychology research methods knowledge"] },
+            { tag:null, tc:null, dur:"1 hr", desc:"FT + error log review.", ref:null,
+              tasks:["FT article","Update and review error log"] }
+          ]},
+          { label:"SUN", title:"Repair day", sessions:[
+            { tag:null, tc:null, dur:"4.5 hrs", desc:"Part 1 (2 hrs): Redo all wrong OG questions + Statistics problems. SD and evenly spaced sets are most common stumbling blocks. Part 2 (1.5 hrs): Redo 2 CR assumption questions cold. Part 3 (1 hr): Write formula sheet — averages, SD, percentage formulas, DS answer choices on one page.", ref:null, note:"No new lectures today",
+              tasks:["Redo all wrong OG questions (full explanations)","Revisit SD and evenly spaced sets if needed","Redo 2 CR Assumption questions cold","Write formula sheet: averages + SD + percentages + DS choices (1 page)"] }
+          ]}
+        ]
+      }
+    ]
+  },
+  {
+    label:"Phase 2 · Wks 4–6",
+    desc:"<strong>Phase 2 — Building speed and connecting concepts (Weeks 4–6).</strong> SI/CI, Ratios, SDT, Work & Rate on Quant. Advanced CR question types on Verbal. First mock at end of Week 4. DS sections follow immediately after each Quant topic. OG practice sets begin in earnest — timed from Week 5 onward.",
+    weeks:[
+      {
+        id:"w4", badge:"Week 4", bc:"bv", range:"Apr 14–20", title:"SI/CI + Ratios + CR Causality + Mock #1", hours:"~32 hrs",
+        days:[
+          { label:"MON", title:"SI/CI basics + Causality CR", sessions:[
+            { tag:"Quant", tc:"sq", dur:"2 hrs", desc:"Watch: SI/CI Basics → SI and CI Logic Illustration (7:38) → SI Formula → Practice Problems 1–3. Understand the logic illustration before touching formulas.", ref:"Q course: Simple Interest & Compound Interest — lectures 1–4",
+              tasks:["Watch SI/CI Basics + Logic Illustration","Watch SI Formula lecture","Solve Practice Problems 1, 2, 3"] },
+            { tag:"Verbal", tc:"sv", dur:"1.5 hrs", desc:"Weaken Questions with Causality in Conclusion (6 lectures, 33 min) + Assumption/Strengthen with Causality (7 lectures, 40 min).", ref:"V course: Weaken with Causality + Assumption/Strengthen with Causality",
+              tasks:["Watch Weaken with Causality (6 lectures)","Watch Assumption/Strengthen with Causality (7 lectures)"] },
+            { tag:null, tc:null, dur:"30 min", desc:"FT article.", ref:null,
+              tasks:["FT article"] }
+          ]},
+          { label:"TUE", title:"CI Formula + Conclusion/Inference start", sessions:[
+            { tag:"Quant", tc:"sq", dur:"2 hrs", desc:"Watch: CI Formula (14 min — pause and derive each variant yourself) + Practice Problems 1–3 + Difference: SI and CI 1–3 + Practice.", ref:"Q course: SI/CI — lectures 5–10",
+              tasks:["Watch CI Formula lecture (pause + derive each variant)","Solve SI vs CI difference problems","Practice Problems set"] },
+            { tag:"Verbal", tc:"sv", dur:"1.5 hrs", desc:"Begin Conclusion and Inference Questions (21 lectures, 2hr 7min). Watch first 6–7 lectures. Treat this section with same care as Assumption.", ref:"V course: Conclusion and Inference Questions — start",
+              tasks:["Watch Conclusion & Inference lectures 1–7","Note key differences from Assumption questions"] },
+            { tag:null, tc:null, dur:"30 min", desc:"FT article — practice identifying assumptions in arguments.", ref:null,
+              tasks:["FT article + identify assumptions"] }
+          ]},
+          { label:"WED", title:"SI/CI complete + Conclusion/Inference continue", sessions:[
+            { tag:"Quant", tc:"sq", dur:"2 hrs", desc:"Watch: Depreciation + Population Practice Problems + SAGR + CAGR + Practice. Completes SI/CI. Then: 10 OG questions from percentages/SI/CI — timed at 2 min each (first timed OG set!). Log all errors.", ref:"Q course: SI/CI — lectures 11–21 (section complete ✓) + timed OG",
+              tasks:["Watch SI/CI lectures 11–21","Complete first TIMED OG set (10 Q, 2 min each)","Log all errors"] },
+            { tag:"Verbal", tc:"sv", dur:"1.5 hrs", desc:"Continue Conclusion and Inference (next 7–8 lectures, ~40 min). Then: 8 CR questions from OG — Assumption + Strengthen + Weaken types. Untimed. Review every answer.", ref:"V course: Conclusion and Inference — continue + OG CR practice",
+              tasks:["Watch C&I lectures (next 7–8)","Attempt 8 OG CR questions (untimed)","Review every OG answer"] },
+            { tag:null, tc:null, dur:"30 min", desc:"Error log update.", ref:null,
+              tasks:["Update error log"] }
+          ]},
+          { label:"THU", title:"Ratios Basics + Conclusion/Inference complete", sessions:[
+            { tag:"Quant", tc:"sq", dur:"2 hrs", desc:"Begin Ratios: Ratios Basics (18:21 — longest lecture so far, take notes) + Basic practice + Ratio as fraction — important properties + Practice.", ref:"Q course: Ratios and Proportions — lectures 1–4",
+              tasks:["Watch Ratios Basics lecture (18 min — take full notes)","Watch Ratio as fraction properties","Solve practice problems"] },
+            { tag:"Verbal", tc:"sv", dur:"1 hr", desc:"Complete Conclusion and Inference section (remaining lectures).", ref:"V course: Conclusion and Inference — complete (section ✓)",
+              tasks:["Complete all remaining C&I lectures","C&I section complete ✓"] },
+            { tag:null, tc:null, dur:"30 min", desc:"FT article.", ref:null,
+              tasks:["FT article"] }
+          ]},
+          { label:"FRI", title:"Pre-mock light day", sessions:[
+            { tag:null, tc:null, dur:"2.5 hrs", desc:"Quant (1 hr): Review formula sheet — percentages, SI/CI, ratios basics, DS answer choices. No new lectures. Verbal (30 min): Reread TEAMS + CR notes. OG (1 hr): 8 mixed OG questions (Quant + CR) untimed. Sleep well tonight.", ref:null, note:"Pre-mock day — no new concepts",
+              tasks:["Review formula sheet (percentages, SI/CI, ratios, DS choices)","Reread TEAMS + CR notes","Attempt 8 mixed OG questions (untimed)","Sleep early"] }
+          ]},
+          { label:"SAT", title:"Mock #1 + Full analysis", sessions:[
+            { tag:"Mock", tc:"sm", dur:"6 hrs", desc:"Morning: GMAT Official Practice Test #1 — full 3 sections, 2 hrs 15 min. Strict conditions: phone away, timer on, no pausing. Afternoon (3 hrs): Full post-mock analysis — break down every wrong answer by section and question type.", ref:null, note:"Target: 480–530. Don't panic if lower.",
+              tasks:["Take Mock #1 under strict conditions (2h15m)","Record section scores and timing","Full 3-hr post-mock analysis","Categorise every wrong answer by type"] }
+          ]},
+          { label:"SUN", title:"Mock review + repair", sessions:[
+            { tag:null, tc:null, dur:"4.5 hrs", desc:"Part 1 (2 hrs): Deep mock review. Categorise all errors: wrong concept / understood but made error / ran out of time. Part 2 (1.5 hrs): Rewatch the 2–3 most-failed concept lectures. Part 3 (1 hr): Adjust weeks 5–6 plan based on weakest mock section.", ref:null, note:"No new lectures today",
+              tasks:["Categorise mock errors (concept / execution / time)","Rewatch 2–3 most-failed concept lectures","Adjust weeks 5–6 plan based on mock data"] }
+          ]}
+        ]
+      },
+      {
+        id:"w5", badge:"Week 5", bc:"bv", range:"Apr 21–27", title:"SDT + Work & Rate + Numbers advanced + CR continues", hours:"~32 hrs",
+        days:[
+          { label:"MON", title:"Ratios complete + Numbers CR + OG", sessions:[
+            { tag:"Quant", tc:"sq", dur:"2 hrs", desc:"Complete remaining Ratios lectures: DS practice → Ratios 3 items/2 ratios → Practice problems + Add/Remove to modify ratio. Attempt before watching every time.", ref:"Q course: Ratios and Proportions — lectures 5–13",
+              tasks:["Watch Ratios lectures 5–13","Attempt all practice problems before watching"] },
+            { tag:"Verbal", tc:"sv", dur:"1 hr", desc:"Numbers Based Questions — watch first half (~35 min). CR questions involving numerical/statistical arguments.", ref:"V course: Numbers Based Questions — start",
+              tasks:["Watch Numbers Based CR (first half, ~35 min)"] },
+            { tag:null, tc:null, dur:"1 hr", desc:"FT article (30 min) + 5 timed OG CR questions (30 min, 2 min each).", ref:null,
+              tasks:["FT article (30 min)","5 timed OG CR questions (2 min each)"] }
+          ]},
+          { label:"TUE", title:"Ratios complete + Flaw Questions", sessions:[
+            { tag:"Quant", tc:"sq", dur:"2 hrs", desc:"Watch: Ratio Double/Half + Practice + Direct and Inverse Variation + Practice + Combined Variation + Practice. Completes Ratios section.", ref:"Q course: Ratios and Proportions — lectures 14–23 (section complete ✓)",
+              tasks:["Watch Ratios lectures 14–23","Ratios section complete ✓"] },
+            { tag:"Verbal", tc:"sv", dur:"1 hr", desc:"Complete Numbers Based Questions + Flaw Questions (6 lectures, 34 min). Flaw questions ask you to identify what's wrong with the argument's reasoning.", ref:"V course: Numbers Based Questions (complete ✓) + Flaw Questions",
+              tasks:["Complete Numbers Based Questions","Watch all 6 Flaw Questions lectures"] },
+            { tag:null, tc:null, dur:"30 min", desc:"10 timed OG Quant questions — ratios focus.", ref:null,
+              tasks:["10 timed OG Quant questions (ratios focus)"] }
+          ]},
+          { label:"WED", title:"SDT basics + Evaluate the Argument", sessions:[
+            { tag:"Quant", tc:"sq", dur:"2.5 hrs", desc:"Begin Speed Distance Time: Basics → Units and conversion → Average Speed → Practice Problems. The proportionality problems video is 17 min — attempt each before watching.", ref:"Q course: Speed Distance Time — lectures 1–6",
+              tasks:["Watch SDT lectures 1–6","Attempt each proportionality problem before watching"] },
+            { tag:"Verbal", tc:"sv", dur:"1 hr", desc:"Evaluate the Argument Questions (8 lectures, 51 min). What information would change whether the conclusion is valid?", ref:"V course: Evaluate the Argument Questions (section complete ✓)",
+              tasks:["Watch all 8 Evaluate the Argument lectures"] },
+            { tag:null, tc:null, dur:"30 min", desc:"FT + error log.", ref:null,
+              tasks:["FT article + error log update"] }
+          ]},
+          { label:"THU", title:"SDT meeting problems + Resolve Paradox + OG CR", sessions:[
+            { tag:"Quant", tc:"sq", dur:"2 hrs", desc:"Watch: Meeting based Questions + Practice Same/Not Same Starting Time + Practice Problems 1–8.", ref:"Q course: SDT — lectures 7–14",
+              tasks:["Watch SDT lectures 7–14","Solve meeting problems practice set"] },
+            { tag:"Verbal", tc:"sv", dur:"1 hr", desc:"Resolve the Paradox Questions (7 lectures, 33 min). Find answers that reconcile two contradictory facts.", ref:"V course: Resolve the Paradox Questions (section complete ✓)",
+              tasks:["Watch all 7 Resolve the Paradox lectures"] },
+            { tag:null, tc:null, dur:"1 hr", desc:"15 timed OG CR questions — mixed types. 2 min each. Full review.", ref:null,
+              tasks:["15 timed OG CR questions (2 min each)","Full review of all answers"] }
+          ]},
+          { label:"FRI", title:"SDT complete + Boldface Questions", sessions:[
+            { tag:"Quant", tc:"sq", dur:"2 hrs", desc:"Watch: Practice #9 + Relative Speed + Boat + Race/Circular Track + Escalator + Time Zone. Completes SDT.", ref:"Q course: SDT — lectures 15–23 (section complete ✓)",
+              tasks:["Watch SDT lectures 15–23","SDT section complete ✓"] },
+            { tag:"Verbal", tc:"sv", dur:"1 hr", desc:"Boldface Questions (7 lectures, 54 min). Identify roles of bolded portions: premise, conclusion, counter-argument.", ref:"V course: Boldface Questions (section complete ✓)",
+              tasks:["Watch all 7 Boldface Questions lectures"] },
+            { tag:null, tc:null, dur:"30 min", desc:"FT article.", ref:null,
+              tasks:["FT article"] }
+          ]},
+          { label:"SAT", title:"Work & Rate + CR section complete + Mock prep", sessions:[
+            { tag:"Quant", tc:"sq", dur:"2 hrs", desc:"Work and Rate — full section: Basics/Pipes/Cisterns + Negative Work + Work as Man Days + Work as Volume + Efficiency + More than 1 Group.", ref:"Q course: Work and Rate (section complete ✓)",
+              tasks:["Watch Work and Rate full section","Work and Rate section complete ✓"] },
+            { tag:"Verbal", tc:"sv", dur:"1.5 hrs", desc:"Complete the Passage Questions (7 lectures, 35 min). This completes all CR question types! Then: 10 timed CR mixed questions. Identify your weakest CR type.", ref:"V course: Complete the Passage Questions (CR section fully complete ✓)",
+              tasks:["Watch Complete the Passage questions (7 lectures)","CR course section COMPLETE ✓","10 timed mixed OG CR questions","Identify weakest CR type"] },
+            { tag:null, tc:null, dur:"1 hr", desc:"SDT + Work quiz from OG. Error log update. DS: Speed and Work (2 lectures, 33 min).", ref:"Q course: DS: Speed and Work (section complete ✓)",
+              tasks:["SDT + Work OG quiz","Update error log","Watch DS Speed and Work (2 lectures)"] }
+          ]},
+          { label:"SUN", title:"Repair day", sessions:[
+            { tag:null, tc:null, dur:"4.5 hrs", desc:"Part 1 (2 hrs): Redo all OG errors — Ratios, SDT, Work + CR. Part 2 (1.5 hrs): Write 1-page summary of ALL CR question types (what it asks, trap to avoid, your approach). Part 3 (1 hr): Update formula sheet with SDT and Work formulas.", ref:null, note:"No new lectures today",
+              tasks:["Redo all OG errors from this week","Write 1-page CR question type cheat sheet (all types)","Add SDT + Work formulas to formula sheet"] }
+          ]}
+        ]
+      },
+      {
+        id:"w6", badge:"Week 6", bc:"bv", range:"Apr 28–May 4", title:"Numbers advanced + P&C basics + Mock #2", hours:"~32 hrs",
+        days:[
+          { label:"MON–FRI", title:"Numbers advanced + P&C + Verbal OG daily", sessions:[
+            { tag:"Quant", tc:"sq", dur:"2 hrs/day", desc:"Numbers advanced (priority order): Unit Digit/Power Cycle (29 min) → Divisibility Rules (1hr 15min — spread 2 days) → Basic Remainder Theorem (33 min) → Quickly find Squares (9 min) → Arithmetic Progression (11 min) → Number of Factors (30 min) → Sum of first N numbers (25 min). Skip: Successive Division, Chinese Remainder Theorem, Fermat Theorem, Find Last 2 Digits.", ref:"Q course: Numbers advanced sections (priority subset)",
+              tasks:["Mon: Unit Digit/Power Cycle (29 min)","Tue: Divisibility Rules pt1","Wed: Divisibility Rules pt2 + Basic Remainder Theorem (33 min)","Thu: Squares (9 min) + AP (11 min) + Number of Factors (30 min)","Fri: Sum of first N numbers (25 min)"] },
+            { tag:"Quant", tc:"sq", dur:"30 min/day", desc:"P&C Basics: Mon — P&C Basics (39 min). Tue — Relationship P and C + Fundamental Counting Principle. Wed — Permutation in Depth (43 min). Thu — Combination in Depth + Grouping start.", ref:"Q course: P&C sections",
+              tasks:["Mon: P&C Basics (39 min)","Tue: Relationship P&C + Fundamental Counting Principle","Wed: Permutation in Depth (43 min)","Thu: Combination in Depth + Grouping start"] },
+            { tag:"Verbal", tc:"sv", dur:"1 hr/day", desc:"10 mixed RC + CR questions per day, timed (2 min per CR, ~8 min per RC set). Review every answer. By Friday your error log should clearly show your 2 weakest CR types.", ref:null,
+              tasks:["Daily: 10 mixed timed RC + CR questions","Daily: Review every answer","By Friday: identify 2 weakest CR types from error log"] },
+            { tag:null, tc:null, dur:"30 min", desc:"FT article daily.", ref:null,
+              tasks:["FT article daily"] }
+          ]},
+          { label:"SAT", title:"Mock #2 + Full analysis", sessions:[
+            { tag:"Mock", tc:"sm", dur:"6 hrs", desc:"Morning: GMAT Official Practice Test #2 — full 3 sections, strict conditions. Afternoon (3 hrs): Full analysis — compare section scores to Mock #1. You should see improvement in at least one section.", ref:null, note:"Target: 540–580",
+              tasks:["Take Mock #2 under strict conditions","Compare section scores to Mock #1","Full 3-hr post-mock analysis","Look for improvement in at least 1 section"] }
+          ]},
+          { label:"SUN", title:"Repair + replan Phase 3", sessions:[
+            { tag:null, tc:null, dur:"4.5 hrs", desc:"Full mock error review (2 hrs). Rewatch any concept section with 3+ wrong answers (1.5 hrs). Replan Phase 3 (weeks 7–9) based on your mock gaps — your errors are the real guide.", ref:null, note:"No new lectures today",
+              tasks:["Full mock error review (2 hrs)","Rewatch sections with 3+ errors","Replan weeks 7–9 based on mock weakness data"] }
+          ]}
+        ]
+      }
+    ]
+  },
+  {
+    label:"Phase 3 · Wks 7–9",
+    desc:"<strong>Phase 3 — Data Insights + Probability + Coordinate Geometry + OG drilling (Weeks 7–9).</strong> All core Quant and Verbal concepts are now complete. Phase 3 introduces the DI section and shifts to high-volume OG practice. Timed sets increase. Weak areas from Mock #2 get priority daily.",
+    weeks:[
+      {
+        id:"w7", badge:"Week 7", bc:"bd", range:"May 5–11", title:"Probability + Coord. Geometry + DI begins", hours:"~32 hrs",
+        days:[
+          { label:"MON–TUE", title:"Probability + Coordinate Geometry", sessions:[
+            { tag:"Quant", tc:"sq", dur:"full days", desc:"Probability: Basics (30 min) + Complement (6 min) + Exhaustive Events (5 min) + Mutually Exclusive (11 min) + Independent (5 min) + Conditional Probability (6 min) + R successes in N trials (9 min) + Odds (3 min) + Practice (16 min) + Quiz (40 min). Conditional probability connects to psychology stats.", ref:"Q course: Probability — all sections + quiz",
+              tasks:["Mon: Watch Probability Basics through Independent Events","Mon: Conditional Probability + R successes + Odds","Tue: Probability Practice Questions (16 min)","Tue: Probability Quiz (attempt before watching)","Tue: Coordinate Geometry start (distance formula, midpoint, slope)"] },
+            { tag:"Quant", tc:"sq", dur:"", desc:"Coordinate Geometry (43 lectures, 2hr 14min — spread Mon + Tue afternoon). Focus: distance formula, midpoint, slope, equations of lines, parallel/perpendicular. Skip Trigonometry.", ref:"Q course: Coordinate Geometry (treated as Algebra)",
+              tasks:["Mon: Coordinate Geometry Part 1","Tue: Coordinate Geometry Part 2 (skip Trig)"] }
+          ]},
+          { label:"WED–THU", title:"Algebra Equations + Modulus/Absolute Value", sessions:[
+            { tag:"Quant", tc:"sq", dur:"full days", desc:"Algebra: Equations (13 lectures, 1hr 59min) + Modulus/Absolute Value & Inequality (4 lectures, 3hr 33min). The Modulus section is 3.5 hours — the heaviest section remaining. Absolute value inequalities are a high-frequency GMAT trap.", ref:"Q course: Algebra Equations + Modulus/Absolute Value",
+              tasks:["Wed: Algebra Equations (all 13 lectures)","Thu: Modulus/Absolute Value Part 1 (~1.75 hrs)","Thu: Modulus/Absolute Value Part 2 (~1.75 hrs)","Log any absolute value inequality errors carefully"] },
+            { tag:"Verbal", tc:"sv", dur:"1 hr/day", desc:"OG mixed timed sets: 8 RC + 10 CR questions each day. Focus on your 2 weakest CR types from Mock #2.", ref:null,
+              tasks:["Wed: 8 RC + 10 CR timed (focus on weak CR types)","Thu: 8 RC + 10 CR timed (focus on weak CR types)"] },
+            { tag:null, tc:null, dur:"30 min", desc:"FT article daily.", ref:null,
+              tasks:["FT article daily"] }
+          ]},
+          { label:"FRI", title:"DI — Table Analysis intro + Type 1", sessions:[
+            { tag:"Data Insights", tc:"sd", dur:"2 hrs", desc:"Begin DI: Table Analysis intro (25 min) + Table Analysis Type 1: Simple Data Retrieval/Comparison (10 lectures, 54 min). Read table structure before reading any question.", ref:"Q course: DATA INSIGHTS — Table Analysis intro + Type 1",
+              tasks:["Watch Table Analysis intro (25 min)","Watch Table Analysis Type 1 (10 lectures, 54 min)","Practice reading table structure before questions"] },
+            { tag:"Verbal", tc:"sv", dur:"1 hr", desc:"15 timed OG CR questions — focus on weakest types. Full review.", ref:null,
+              tasks:["15 timed OG CR questions (focus on weakest 2 types)","Full review of all answers"] },
+            { tag:null, tc:null, dur:"30 min", desc:"FT article.", ref:null,
+              tasks:["FT article"] }
+          ]},
+          { label:"SAT", title:"DI Table Analysis Types 2–5 + Section sims", sessions:[
+            { tag:"Data Insights", tc:"sd", dur:"2.5 hrs", desc:"Table Analysis Type 2: Percentage-based (20 min) + Type 3: Correlation (25 min) + Type 4: Logical Inference/Puzzle (49 min) + Type 5: Probability-based (29 min). Type 4 is hardest — slow down on puzzles.", ref:"Q course: DI — Table Analysis Types 2–5 (Table Analysis complete ✓)",
+              tasks:["Watch Type 2: Percentage-based","Watch Type 3: Correlation","Watch Type 4: Logical Inference/Puzzle (take your time)","Watch Type 5: Probability-based","Table Analysis complete ✓"] },
+            { tag:"Quant + Verbal", tc:"sq", dur:"2 hrs", desc:"Full section simulation: Quant 21 Qs in 45 min + Verbal 23 Qs in 45 min. Then 1 hr full review.", ref:null,
+              tasks:["Quant section sim: 21 Q in 45 min","Verbal section sim: 23 Q in 45 min","1-hr full review of every wrong answer"] },
+            { tag:null, tc:null, dur:"30 min", desc:"FT + error log update.", ref:null,
+              tasks:["FT article + error log update"] }
+          ]},
+          { label:"SUN", title:"Repair day", sessions:[
+            { tag:null, tc:null, dur:"4.5 hrs", desc:"Redo all section simulation errors (2 hrs). Rewatch any lecture with 3+ errors in that topic (1.5 hrs). Update formula sheet with Probability + Coordinate Geometry key rules (1 hr).", ref:null, note:"No new lectures today",
+              tasks:["Redo all section sim errors","Rewatch topics with 3+ errors","Add Probability + Coordinate Geometry rules to formula sheet"] }
+          ]}
+        ]
+      },
+      {
+        id:"w8", badge:"Week 8", bc:"bd", range:"May 12–18", title:"DI Two Part Analysis + Multi Source Reasoning + Mock #3", hours:"~32 hrs",
+        days:[
+          { label:"MON–TUE", title:"DI Two Part Analysis (all types)", sessions:[
+            { tag:"Data Insights", tc:"sd", dur:"full days", desc:"Two Part Analysis: Type 2 Venn diagrams (22 min) → Type 3 Probability/P&C (48 min) → Type 4 Puzzles (56 min) → Type 5 Logic (1hr 31min — hardest DI type) → Type 6 Miscellaneous (28 min). Two Part Analysis Logic: write out every constraint.", ref:"Q course: DI — Two Part Analysis Types 2–6",
+              tasks:["Mon: Type 2 Venn + Type 3 Probability","Tue: Type 4 Puzzles (slow down)","Tue: Type 5 Logic (1hr 31min — write every constraint)","Tue: Type 6 Miscellaneous"] },
+            { tag:"Verbal", tc:"sv", dur:"1 hr/day", desc:"OG mixed timed sets. Aim for 80%+ accuracy on RC. If any CR type still below 60%, revisit that course section.", ref:null,
+              tasks:["Mon: Timed RC + CR (aim 80%+ RC accuracy)","Tue: Timed RC + CR (aim 80%+ RC accuracy)"] }
+          ]},
+          { label:"WED–THU", title:"DI Multi Source Reasoning + Quant OG + DS Numbers", sessions:[
+            { tag:"Data Insights", tc:"sd", dur:"full days", desc:"Multi Source Reasoning: intro (5 lectures, 28 min) + Practice Questions (10 lectures, 40 min). Read each source fully before answering any question.", ref:"Q course: DI — Multi Source Reasoning (complete ✓)",
+              tasks:["Watch MSR intro (5 lectures)","Watch MSR Practice Questions (10 lectures)","Read every source fully before questions","MSR section complete ✓"] },
+            { tag:"Quant", tc:"sq", dur:"1 hr/day", desc:"20 timed Quant OG questions each day — mixed topics, 2 min each. Focus on Mock #2 error log topics.", ref:null,
+              tasks:["Wed: 20 timed Quant OG (focus on Mock #2 weak topics)","Thu: 20 timed Quant OG (focus on Mock #2 weak topics)"] },
+            { tag:"Quant DS", tc:"sq", dur:"1 hr Thu", desc:"DS: Numbers (1 lecture, 51 min). Attempt every problem before watching solution.", ref:"Q course: DS: Numbers (section complete ✓)",
+              tasks:["Thu: Watch DS Numbers (51 min — attempt each problem first)","DS Numbers section complete ✓"] }
+          ]},
+          { label:"FRI", title:"Light review + Pre-mock", sessions:[
+            { tag:null, tc:null, dur:"3 hrs", desc:"Review all DI notes (1 hr). OG: 10 DI practice questions (1 hr). Verbal: 8 timed RC (30 min). Formula sheet + DS answer choices revision (30 min). Early sleep.", ref:null, note:"Pre-mock wind-down",
+              tasks:["Review all DI notes (1 hr)","10 OG DI practice questions","8 timed RC questions","Formula sheet + DS choices final review","Sleep early"] }
+          ]},
+          { label:"SAT", title:"Mock #3 (first full DI included)", sessions:[
+            { tag:"Mock", tc:"sm", dur:"6 hrs", desc:"GMAT Official Practice Test #3 — full 3 sections including DI. This is the first mock where all three sections are properly prepared. Full 3-hr post-mock analysis. Track: section scores, question type accuracy, time per question.", ref:null, note:"Target: 600–640",
+              tasks:["Take Mock #3 — full 3 sections including DI","Track section scores, question type accuracy, time per Q","Full 3-hr post-mock analysis"] }
+          ]},
+          { label:"SUN", title:"Repair + Phase 4 planning", sessions:[
+            { tag:null, tc:null, dur:"4.5 hrs", desc:"Deep mock review (2 hrs). Rewatch 2–3 specific problem types that failed (1.5 hrs). Plan Phase 4 — 3 mocks of data now tells you exactly what to prioritise.", ref:null, note:"No new lectures today",
+              tasks:["Deep mock review (2 hrs)","Rewatch 2–3 failed question types","Plan Phase 4 priorities from 3-mock data"] }
+          ]}
+        ]
+      },
+      {
+        id:"w9", badge:"Week 9", bc:"bd", range:"May 19–25", title:"Weak area intensive + full section simulations", hours:"~32 hrs",
+        days:[
+          { label:"MON–FRI", title:"Personalised weak area + OG + DI daily", sessions:[
+            { tag:null, tc:null, dur:"2 hrs/day", desc:"Each day: pick your top 2 weak topics from your cumulative error log. Rewatch the relevant course section. Then do 15 OG questions from that topic area — timed. This week is driven entirely by YOUR error log.", ref:null,
+              tasks:["Mon: Pick 2 weak topics → rewatch → 15 timed OG questions","Tue: Pick 2 weak topics → rewatch → 15 timed OG questions","Wed: Pick 2 weak topics → rewatch → 15 timed OG questions","Thu: Pick 2 weak topics → rewatch → 15 timed OG questions","Fri: Pick 2 weak topics → rewatch → 15 timed OG questions"] },
+            { tag:"Verbal", tc:"sv", dur:"1 hr/day", desc:"Daily: 10 timed OG RC + 8 timed OG CR. Target 75%+ accuracy before next day. FT article + full TEAMS + CR analysis daily (30 min).", ref:null,
+              tasks:["Daily: 10 timed RC + 8 timed CR (target 75%+)","Daily: FT article + TEAMS + CR analysis"] },
+            { tag:"Data Insights", tc:"sd", dur:"30 min/day", desc:"10 timed OG DI questions daily. Focus on table reading speed.", ref:null,
+              tasks:["Daily: 10 timed OG DI questions","Focus on table reading speed"] }
+          ]},
+          { label:"SAT", title:"Mock #4", sessions:[
+            { tag:"Mock", tc:"sm", dur:"6 hrs", desc:"GMAT Official Practice Test #4 — full 3 sections. Full 3-hr analysis after. You now have enough data to see your score trajectory clearly.", ref:null, note:"Target: 640–670",
+              tasks:["Take Mock #4 — full 3 sections","Compare scores across all 4 mocks — trajectory clear?","Full 3-hr post-mock analysis"] }
+          ]},
+          { label:"SUN", title:"Repair + final stretch plan", sessions:[
+            { tag:null, tc:null, dur:"4.5 hrs", desc:"Mock review (2 hrs). Identify: what are the last 3 specific things that would move your score 20–30 points? Write them down — those 3 things are your entire focus for weeks 10–12.", ref:null, note:"No new lectures today",
+              tasks:["Deep mock review (2 hrs)","Identify your top 3 score-improvement levers","Write them down — this is your Phase 4 focus"] }
+          ]}
+        ]
+      }
+    ]
+  },
+  {
+    label:"Phase 4 · Wks 10–12",
+    desc:"<strong>Phase 4 — Final push (Weeks 10–12).</strong> No new course content. Pure OG drilling, mock tests, timing refinement, and strategic guessing practice. The goal is consistency and confidence, not coverage.",
+    weeks:[
+      {
+        id:"w10", badge:"Week 10", bc:"bm", range:"May 26–Jun 1", title:"High-accuracy OG + section simulations", hours:"~32 hrs",
+        days:[
+          { label:"MON–THU", title:"Daily timed sections + targeted OG", sessions:[
+            { tag:null, tc:null, dur:"3 hrs/day", desc:"Each day: one full timed OG section (45 min) + full review of every wrong answer (1 hr). Targeted OG on top 3 weak topics (1 hr). Verbal: 10 timed OG mixed (30 min). FT + CR analysis (30 min). Error log (15 min). Rotate: Quant → DI → Verbal → Mixed.", ref:null,
+              tasks:["Mon: Quant section sim (45 min) + full review + targeted weak topics","Tue: DI section sim + review + targeted","Wed: Verbal section sim + review + targeted","Thu: Mixed section sim + review + targeted","Daily: 10 timed verbal + FT article + error log"] }
+          ]},
+          { label:"FRI", title:"Strategic guessing practice", sessions:[
+            { tag:null, tc:null, dur:"3 hrs", desc:"Practice guessing strategy for your 3 most-failed question types — drill 10 questions each with a strict 60-second cap. Then formula sheet + DS answer choices final review (1 hr). FT article (30 min). Sleep early.", ref:null, note:"No new OG — just strategy",
+              tasks:["Drill 3 hardest Q types with 60-sec cap (10 Q each)","Practice elimination-based guessing","Formula sheet + DS choices final review","FT article","Sleep early"] }
+          ]},
+          { label:"SAT", title:"Mock #5", sessions:[
+            { tag:"Mock", tc:"sm", dur:"6 hrs", desc:"GMAT Official Practice Test #5. Focus on pacing — how many questions did you rush? The 700 threshold is accuracy on the questions you attempt, not heroically finishing every question.", ref:null, note:"Target: 660–690",
+              tasks:["Take Mock #5","Track: how many questions rushed or guessed under time pressure?","Full 3-hr post-mock analysis + pacing breakdown"] }
+          ]},
+          { label:"SUN", title:"Repair + weeks 11–12 micro-plan", sessions:[
+            { tag:null, tc:null, dur:"4.5 hrs", desc:"Mock review (2 hrs). Write your personal top 5 traps (e.g. 'I always pick B on DS when both statements look sufficient individually'). These become your Week 11–12 reminders. Rest properly.", ref:null,
+              tasks:["Mock review (2 hrs)","Write personal top 5 traps list","Weeks 11–12 micro-plan","Rest properly"] }
+          ]}
+        ]
+      },
+      {
+        id:"w11", badge:"Week 11", bc:"bm", range:"Jun 2–8", title:"Accuracy drilling + Mock #6", hours:"~32 hrs",
+        days:[
+          { label:"MON–WED", title:"Accuracy over volume", sessions:[
+            { tag:null, tc:null, dur:"3 hrs/day", desc:"Each day: 20 OG questions — only weak topics, timed. Review every one (right or wrong) — read OG explanation. Target: 85%+ accuracy before moving on. Verbal: 8 RC + 8 CR timed daily. DI: 10 timed daily. FT daily (30 min).", ref:null,
+              tasks:["Daily: 20 timed OG (weak topics only — read ALL explanations)","Target 85%+ accuracy","Daily: 8 RC + 8 CR timed","Daily: 10 DI timed","Daily: FT article"] }
+          ]},
+          { label:"THU", title:"Personal trap review", sessions:[
+            { tag:null, tc:null, dur:"3 hrs", desc:"Reread your 'top 5 personal traps' list. Do 5 practice questions for each trap type — specifically to practice NOT falling for them. Review formula sheet one last time.", ref:null,
+              tasks:["Reread top 5 personal traps list","5 practice Q per trap type (practice NOT falling)","Formula sheet final review — write every key formula from memory in <2 min"] }
+          ]},
+          { label:"FRI", title:"Light + confidence building", sessions:[
+            { tag:null, tc:null, dur:"2.5 hrs", desc:"Only do OG questions you're comfortable with — build momentum. No hard new types. FT article (30 min). Review progress: compare Mock #1 score to Mock #5. Write down how far you've come. Early sleep.", ref:null,
+              tasks:["Easy OG questions — build confidence streak","FT article (30 min)","Compare Mock #1 vs Mock #5 scores in writing","Acknowledge your progress","Sleep early"] }
+          ]},
+          { label:"SAT", title:"Mock #6 (optional)", sessions:[
+            { tag:"Mock", tc:"sm", dur:"6 hrs", desc:"Full Mock #6 if available. Target 680–710. Keep analysis lighter than previous mocks — you're confirming, not learning new things.", ref:null, note:"Target: 680–710",
+              tasks:["Take Mock #6 (optional — if GMAT Official Practice available)","Lighter analysis — you're confirming, not learning","Note any final lingering weak spots"] }
+          ]},
+          { label:"SUN", title:"Final prep Sunday", sessions:[
+            { tag:null, tc:null, dur:"1.5 hrs + rest", desc:"Light review only (1.5 hrs): formula sheet, DS answer choices, CR question type cheat sheet, top 5 traps list. Rest (4+ hrs). Do something you enjoy. Sleep 8 hrs.", ref:null, note:"No grinding today — you've done the work",
+              tasks:["Light review: formula sheet (30 min)","Light review: DS choices + CR cheat sheet (30 min)","Light review: top 5 traps (30 min)","Rest 4+ hrs — do something enjoyable","Sleep 8 hours"] }
+          ]}
+        ]
+      },
+      {
+        id:"w12", badge:"Week 12", bc:"bm", range:"Jun 9–15", title:"Test week", hours:"Test day",
+        days:[
+          { label:"MON–TUE", title:"Final OG touches", sessions:[
+            { tag:null, tc:null, dur:"2 hrs/day", desc:"15 OG questions each day — only questions you know you can get right. Build a streak of correct answers. Verbal: 8 RC + 8 CR. DI: 10 questions. No new question types, no stretching.", ref:null,
+              tasks:["Mon: 15 easy OG questions (build correct streak)","Mon: 8 RC + 8 CR + 10 DI","Tue: 15 easy OG questions (maintain momentum)","Tue: 8 RC + 8 CR + 10 DI"] }
+          ]},
+          { label:"WED", title:"Formula sheet final read", sessions:[
+            { tag:null, tc:null, dur:"light", desc:"Read through formula sheet, CR cheat sheet, and top-5-traps list once. That's it. No practice. Walk outside. Eat well. Sleep by 10pm.", ref:null,
+              tasks:["Read formula sheet once","Read CR cheat sheet once","Read top 5 traps once","Walk outside","Eat well","Sleep by 10pm"] }
+          ]},
+          { label:"THU", title:"Complete rest", sessions:[
+            { tag:null, tc:null, dur:"rest day", desc:"No GMAT. No OG. No course. This is active preparation — your brain consolidates during rest. Eat well. Sleep 8+ hrs.", ref:null, note:"This is part of the plan",
+              tasks:["No GMAT today — brain consolidation day","Eat well","Sleep 8+ hours"] }
+          ]},
+          { label:"FRI", title:"Day before test", sessions:[
+            { tag:null, tc:null, dur:"logistics", desc:"Morning: light walk + good breakfast. Afternoon: visit test centre if possible. Evening: pack everything (ID, confirmation), set 2 alarms. Sleep 9pm if test is morning.", ref:null,
+              tasks:["Morning: light walk + good breakfast","Afternoon: visit / confirm test centre location","Pack: ID + confirmation email","Set 2 alarms","Sleep by 9pm"] }
+          ]},
+          { label:"SAT", title:"GMAT FOCUS — TEST DAY", sessions:[
+            { tag:"Mock", tc:"sm", dur:"2h 15m", desc:"You have 2 hours 15 minutes. Section order: most people do Quant first (freshest brain). Trust your 12 weeks of preparation. For questions you can't solve in 90 seconds — make your best elimination guess and move on. Don't let one hard question steal time from five easier ones.", ref:null, note:"Target: 700+",
+              tasks:["Trust your preparation","Do Quant first (freshest brain)","If stuck 90 sec → best guess and move on","Don't let one hard Q steal time from 5 easier Qs"] }
+          ]},
+          { label:"SUN", title:"After test day", sessions:[
+            { tag:null, tc:null, dur:"celebrate", desc:"Celebrate — regardless of score. You built real quantitative and verbal skills over 12 weeks. If you hit 700+, your foundation is solid for applications. If you want a retake, you know exactly what to target — a retake is 4–6 weeks of targeted drilling, not starting over.", ref:null,
+              tasks:["Celebrate — you put in the work","If 700+: foundation is solid for applications","If retake needed: 4–6 weeks targeted drilling (not starting over)","Rest and recover"] }
+          ]}
+        ]
+      }
+    ]
+  }
+];
+
+// ─── STATE (URL-hash persistence — works in Notion iframes & offline) ────────
+function load(){
+  try{
+    // 1. Try URL hash first (works in Notion iframes)
+    const h=window.location.hash.slice(1);
+    if(h){
+      const decoded=JSON.parse(decodeURIComponent(atob(h)));
+      if(decoded&&typeof decoded==='object') return decoded;
+    }
+  }catch{}
+  try{
+    // 2. Fallback to localStorage (works when opened as local file)
+    const ls=localStorage.getItem('gmat_full_v2');
+    if(ls) return JSON.parse(ls);
+  }catch{}
+  return {};
+}
+function save(){
+  try{
+    // Save to both hash AND localStorage for maximum compatibility
+    const encoded=btoa(encodeURIComponent(JSON.stringify(state)));
+    // Update hash without triggering scroll
+    const scrollY=window.scrollY;
+    window.location.replace('#'+encoded);
+    window.scrollTo(0,scrollY);
+  }catch{}
+  try{ localStorage.setItem('gmat_full_v2',JSON.stringify(state)); }catch{}
+}
+let state = load();
+
+function taskKey(wid, di, si, ti){ return `${wid}_d${di}_s${si}_t${ti}`; }
+function isDone(wid,di,si,ti){ return !!state[taskKey(wid,di,si,ti)]; }
+function setDone(wid,di,si,ti,v){ state[taskKey(wid,di,si,ti)]=v; save(); }
+
+function allTaskKeys(week){
+  let keys=[];
+  week.days.forEach((d,di)=>d.sessions.forEach((s,si)=>(s.tasks||[]).forEach((_,ti)=>keys.push(taskKey(week.id,di,si,ti)))));
+  return keys;
+}
+function weekProgress(week){
+  const keys=allTaskKeys(week);
+  if(!keys.length) return{done:0,total:0,pct:0};
+  const done=keys.filter(k=>state[k]).length;
+  const raw=done/keys.length*100;
+  const pct=done===0?0:done===keys.length?100:Math.max(1,Math.round(raw));
+  return{done,total:keys.length,pct};
+}
+function overallProgress(){
+  let done=0,total=0;
+  PHASES.forEach(p=>p.weeks.forEach(w=>{const r=weekProgress(w);done+=r.done;total+=r.total;}));
+  if(!total) return 0;
+  const raw=done/total*100;
+  return done===0?0:done===total?100:Math.max(1,Math.round(raw));
+}
+function dayProgress(week,di){
+  const d=week.days[di];let done=0,total=0;
+  d.sessions.forEach((s,si)=>(s.tasks||[]).forEach((_,ti)=>{total++;if(isDone(week.id,di,si,ti))done++;}));
+  return{done,total};
+}
+
+// ─── RENDER ──────────────────────────────────────────────────────────────────
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+function renderAll(){
+  const container=document.getElementById('planner');
+  container.innerHTML='';
+  PHASES.forEach((phase,pi)=>{
+    const panel=document.createElement('div');
+    panel.className='phase-panel'+(pi===0?' active':'');
+    panel.id=`phase-${pi}`;
+    let html=`<div class="phase-desc">${phase.desc}</div>`;
+    phase.weeks.forEach(week=>{
+      const wp=weekProgress(week);
+      html+=`<div class="week-card" id="wcard-${week.id}">
+        <div class="week-header" onclick="toggleWeek('${week.id}')">
+          <span class="wbadge ${week.bc}">${week.badge}</span>
+          <span class="wtitle">${week.range} · ${week.title}</span>
+          <span class="week-prog-mini" id="wprogmini-${week.id}" style="color:${wp.pct>0?(wp.pct===100?'var(--verbal)':'var(--quant)'):'var(--dim)'}">${wp.done}/${wp.total}</span>
+          <span class="wmeta">${week.hours}</span>
+          <span class="warrow">▶</span>
+        </div>
+        <div class="week-body" id="wbody-${week.id}">
+          ${renderWeekDays(week)}
+          <div class="week-footer">
+            <div class="wf-label" id="wflabel-${week.id}">${wp.done}/${wp.total} tasks</div>
+            <div class="wf-bar-bg"><div class="wf-bar-fill" id="wfbar-${week.id}" style="width:${wp.pct}%"></div></div>
+            <div class="wf-pct" id="wfpct-${week.id}">${wp.pct}%</div>
+          </div>
+        </div>
+      </div>`;
+    });
+    panel.innerHTML=html;
+    container.appendChild(panel);
+  });
+  updateOverall();
+}
+
+function renderWeekDays(week){
+  return week.days.map((d,di)=>{
+    const dp=dayProgress(week,di);
+    const col=dp.done===dp.total&&dp.total>0?'var(--verbal)':dp.done>0?'var(--quant)':'var(--dim)';
+    return `<div class="day-block" id="day-${week.id}-${di}">
+      <div class="day-header" onclick="toggleDay('${week.id}',${di})">
+        <span class="day-label">${d.label}</span>
+        <span class="day-title">${d.title}</span>
+        <span class="day-stats" id="dstats-${week.id}-${di}" style="color:${col}">${dp.done}/${dp.total}</span>
+        <span class="day-arrow">▶</span>
+      </div>
+      <div class="day-body" id="dbody-${week.id}-${di}">
+        ${renderSessions(week,di,d.sessions)}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderSessions(week,di,sessions){
+  return sessions.map((s,si)=>{
+    const tasks=(s.tasks||[]);
+    return `<div class="session-group">
+      <div class="sess-head">
+        ${s.tag?`<span class="sess-tag ${s.tc}">${s.tag}</span>`:''}
+        ${s.dur?`<span class="sess-duration">${s.dur}</span>`:''}
+      </div>
+      ${s.desc?`<div class="sess-desc">${esc(s.desc)}</div>`:''}
+      ${s.ref?`<div class="course-ref">${esc(s.ref)}</div>`:''}
+      ${s.note?`<div class="note-pill">⚑ ${esc(s.note)}</div>`:''}
+      <div class="checklist" id="cl-${week.id}-${di}-${si}">
+        ${tasks.map((t,ti)=>`
+          <div class="check-item" onclick="toggleTask('${week.id}',${di},${si},${ti})">
+            <div class="cbox${isDone(week.id,di,si,ti)?' checked':''}"></div>
+            <span class="ctext${isDone(week.id,di,si,ti)?' done':''}">${esc(t)}</span>
+          </div>`).join('')}
+      </div>
+      <div class="add-row">
+        <input class="add-input" placeholder="Add task…" onkeydown="if(event.key==='Enter')addTask('${week.id}',${di},${si},this)">
+        <button class="add-btn" onclick="addTask('${week.id}',${di},${si},this.previousElementSibling)">+ Add</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ─── INTERACTIONS ─────────────────────────────────────────────────────────────
+function toggleWeek(wid){
+  const card=document.getElementById(`wcard-${wid}`);
+  card.classList.toggle('open');
+}
+function toggleDay(wid,di){
+  document.getElementById(`day-${wid}-${di}`).classList.toggle('open');
+}
+function toggleTask(wid,di,si,ti){
+  const v=!isDone(wid,di,si,ti);
+  setDone(wid,di,si,ti,v);
+  // update checkbox
+  const cl=document.getElementById(`cl-${wid}-${di}-${si}`);
+  const item=cl.querySelectorAll('.check-item')[ti];
+  item.querySelector('.cbox').classList.toggle('checked',v);
+  item.querySelector('.ctext').classList.toggle('done',v);
+  refreshWeekUI(wid);
+  updateOverall();
+}
+function addTask(wid,di,si,input){
+  const text=input.value.trim();
+  if(!text) return;
+  // find week + day + session to push task
+  let week,day,sess;
+  for(const ph of PHASES){for(const w of ph.weeks){if(w.id===wid){week=w;break;}}if(week)break;}
+  day=week.days[di]; sess=day.sessions[si];
+  if(!sess.tasks) sess.tasks=[];
+  const ti=sess.tasks.length;
+  sess.tasks.push(text);
+  input.value='';
+  // re-render checklist
+  const cl=document.getElementById(`cl-${wid}-${di}-${si}`);
+  const newItem=document.createElement('div');
+  newItem.className='check-item';
+  newItem.onclick=()=>toggleTask(wid,di,si,ti);
+  newItem.innerHTML=`<div class="cbox"></div><span class="ctext">${esc(text)}</span>`;
+  cl.appendChild(newItem);
+  refreshWeekUI(wid);
+  updateOverall();
+}
+function refreshWeekUI(wid){
+  let week; for(const ph of PHASES){for(const w of ph.weeks){if(w.id===wid){week=w;break;}}if(week)break;}
+  const wp=weekProgress(week);
+  const pct=wp.pct;
+  const wfbar=document.getElementById(`wfbar-${wid}`);
+  wfbar.style.width=pct+'%';
+  wfbar.style.minWidth=pct>0?'6px':'0';
+  document.getElementById(`wfpct-${wid}`).textContent=pct+'%';
+  document.getElementById(`wflabel-${wid}`).textContent=`${wp.done}/${wp.total} tasks`;
+  const mini=document.getElementById(`wprogmini-${wid}`);
+  mini.textContent=`${wp.done}/${wp.total}`;
+  mini.style.color=pct>0?(pct===100?'var(--verbal)':'var(--quant)'):'var(--dim)';
+  // refresh day stats
+  week.days.forEach((d,di)=>{
+    const dp=dayProgress(week,di);
+    const el=document.getElementById(`dstats-${wid}-${di}`);
+    if(el){
+      el.textContent=`${dp.done}/${dp.total}`;
+      el.style.color=dp.done===dp.total&&dp.total>0?'var(--verbal)':dp.done>0?'var(--quant)':'var(--dim)';
+    }
+  });
+}
+function updateOverall(){
+  const pct=overallProgress();
+  const fill=document.getElementById('overall-fill');
+  fill.style.width=pct+'%';
+  fill.style.minWidth=pct>0?'6px':'0';
+  document.getElementById('overall-pct').textContent=pct+'%';
+}
+function switchPhase(idx){
+  document.querySelectorAll('.phase-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.ptab').forEach(t=>t.classList.remove('active'));
+  document.getElementById(`phase-${idx}`).classList.add('active');
+  document.querySelectorAll('.ptab')[idx].classList.add('active');
+}
+
+function copyLink(){
+  const url=window.location.href.split('#')[0]+(window.location.hash||'');
+  navigator.clipboard.writeText(url).then(()=>{
+    const btn=document.getElementById('copy-btn');
+    btn.textContent='✓ Copied!';
+    btn.style.color='var(--verbal)';
+    setTimeout(()=>{btn.textContent='📋 Copy progress link';btn.style.color='';},2000);
+  }).catch(()=>{
+    // fallback: select a temp input
+    const inp=document.createElement('input');
+    inp.value=window.location.href;
+    document.body.appendChild(inp);
+    inp.select();
+    document.execCommand('copy');
+    document.body.removeChild(inp);
+    const btn=document.getElementById('copy-btn');
+    btn.textContent='✓ Copied!';
+    setTimeout(()=>{btn.textContent='📋 Copy progress link';},2000);
+  });
+}
+
+renderAll();
+
+// Re-hydrate state from hash on back/forward navigation
+window.addEventListener('hashchange',()=>{
+  try{
+    const h=window.location.hash.slice(1);
+    if(h){
+      const decoded=JSON.parse(decodeURIComponent(atob(h)));
+      if(decoded&&typeof decoded==='object'){
+        Object.assign(state,decoded);
+        renderAll();
+      }
+    }
+  }catch{}
+});
+</script>
+</body>
+</html>
